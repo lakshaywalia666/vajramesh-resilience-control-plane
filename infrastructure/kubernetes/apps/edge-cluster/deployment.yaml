@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cluster-heartbeat
+  namespace: vajraedge
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-heartbeat
+  namespace: vajraedge
+  labels:
+    app.kubernetes.io/name: cluster-heartbeat
+    app.kubernetes.io/part-of: vajramesh
+    app.kubernetes.io/component: logical-cluster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cluster-heartbeat
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cluster-heartbeat
+        app.kubernetes.io/part-of: vajramesh
+        app.kubernetes.io/component: logical-cluster
+        vajramesh.dev/logical-cluster: edge-lab
+    spec:
+      serviceAccountName: cluster-heartbeat
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: heartbeat
+          image: python:3.12-slim@sha256:646fb0bca3dd3ea1bcc6feb72c17ed16eed6e10cffc732fcc1478bd3e7f02d7b
+          command: ["python", "-m", "http.server", "8082", "--bind", "0.0.0.0"]
+          ports:
+            - name: heartbeat
+              containerPort: 8082
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 25m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            tcpSocket:
+              port: heartbeat
+            periodSeconds: 5
+            timeoutSeconds: 1
+          livenessProbe:
+            tcpSocket:
+              port: heartbeat
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cluster-heartbeat
+  namespace: vajraedge
+spec:
+  selector:
+    app.kubernetes.io/name: cluster-heartbeat
+  ports:
+    - name: heartbeat
+      port: 8082
+      targetPort: heartbeat
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: heartbeat-from-logical-cluster
+  namespace: vajraedge
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cluster-heartbeat
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8082

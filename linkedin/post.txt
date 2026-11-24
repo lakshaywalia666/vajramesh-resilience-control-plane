@@ -1,0 +1,75 @@
+I’m excited to share VajraMesh — an autonomous resilience, security, GitOps, and internal developer platform designed for resource-constrained, multi-cloud environments.
+
+Modern infrastructure teams often operate observability, incident response, runtime security, identity, GitOps, supply-chain verification, and developer tooling as disconnected systems.
+
+VajraMesh explores what happens when those capabilities share one evidence-driven control plane.
+
+Its operational workflow is:
+
+Telemetry and security evidence → incident correlation → ranked root cause → policy decision → human approval → GitOps proposal → recovery verification
+
+A key design principle is:
+
+Recommendation is not authorization.
+
+VajraMesh does not allow an automated assistant, retrieved document, or operational agent to execute arbitrary shell commands or directly modify Kubernetes.
+
+Every proposed remediation must pass:
+
+• Strict action-schema validation
+• Capability allowlisting
+• Fail-closed OPA policy evaluation
+• Evidence and confidence requirements
+• Named human approval
+• GitOps-based delivery
+• Post-change health and SLO verification
+• Persistent audit recording
+
+The current project includes:
+
+• A Python control plane and operator console
+• OPA-based remediation policies
+• K3s and Helm deployment
+• Argo CD Core with controlled synchronization
+• OpenTelemetry event ingestion
+• Falco runtime-security evidence
+• SPIRE workload identities
+• Signed SPDX SBOM and image verification
+• A temporal infrastructure digital twin
+• Deterministic blast-radius analysis
+• Evidence-backed service readiness scorecards
+• Cited operational runbook explanations
+• A digest-bound Python API golden path
+• Verified SQLite backup and isolated restore testing
+• Docker Compose local deployment
+• Terraform roots for AWS, GCP, Azure, and on-premises Ubuntu
+
+The portable cloud configuration uses a small single-node K3s architecture instead of expensive managed Kubernetes services. Cloud creation is disabled by default, SSH access is restricted, Kubernetes is not publicly exposed, and every cloud deployment requires explicit cost confirmation and a cleanup date.
+
+Current verified results:
+
+• 19/19 Kubernetes workloads ready
+• 5/5 Argo CD applications synchronized and healthy
+• Zero container restarts during recorded release validation
+• 58 automated tests passing
+• Deterministic retrieval and blast-radius evaluation metrics at 1.0
+• Default incremental cloud and GPU spending: ₹0
+
+Run it locally:
+
+git clone https://github.com/lakshaywalia666/vajramesh-resilience-control-plane.git
+cd vajramesh-resilience-control-plane
+./scripts/local.sh start
+
+Windows PowerShell:
+
+./scripts/local.ps1 Start
+
+This project has taught me a great deal about designing automation that remains explainable, budget-aware, reversible, and accountable.
+
+Repository:
+https://github.com/lakshaywalia666/vajramesh-resilience-control-plane
+
+I would appreciate feedback from engineers working in platform engineering, SRE, Kubernetes security, GitOps, cloud resilience, and internal developer platforms.
+
+#PlatformEngineering #DevOps #SRE #Kubernetes #GitOps #CloudSecurity #Terraform #OpenTelemetry #CyberSecurity #MultiCloud

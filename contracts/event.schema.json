@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vajramesh.local/contracts/event.schema.json",
+  "title": "VajraMesh canonical event",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "cluster",
+    "namespace",
+    "service",
+    "event_type",
+    "source"
+  ],
+  "properties": {
+    "event_id": {"type": "string", "pattern": "^evt_[A-Za-z0-9_-]+$"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "cluster": {"type": "string", "minLength": 1},
+    "namespace": {"type": "string", "minLength": 1},
+    "service": {"type": "string", "minLength": 1},
+    "workload_identity": {"type": ["string", "null"]},
+    "event_type": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "trace_id": {"type": ["string", "null"]},
+    "commit": {"type": ["string", "null"]},
+    "image_digest": {"type": ["string", "null"]},
+    "attributes": {"type": "object"}
+  },
+  "additionalProperties": false
+}

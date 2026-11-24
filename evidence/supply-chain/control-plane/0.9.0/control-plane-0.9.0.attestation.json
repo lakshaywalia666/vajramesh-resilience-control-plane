@@ -1,0 +1,33 @@
+{
+    "schemaVersion":  "1.0",
+    "evidenceType":  "https://vajramesh.dev/evidence/supply-chain/v1",
+    "generatedAt":  "2026-08-06T09:12:50Z",
+    "subject":  {
+                    "name":  "vajramesh/control-plane",
+                    "imageTag":  "0.9.0",
+                    "imageBuildDigest":  "sha256:a6c73f0a7cb15bf81759d4ee9f36d9198a9ec1a3964afa521a70a838e56a2d81",
+                    "imageRuntimeDigest":  "sha256:9d72879cf76f150d4d543830392c150fdce618c2c3f23e13ac8648d0a5d58cae",
+                    "namespace":  "vajramesh-system",
+                    "service":  "control-plane",
+                    "serviceAccount":  "control-plane"
+                },
+    "sbom":  {
+                 "format":  "spdx-json",
+                 "file":  "control-plane-0.9.0.spdx.json",
+                 "sha256":  "ee92f5ec438b21158ea89b8cde17753beeaa494db18bfe0674e8809e7508371e",
+                 "packageCount":  104,
+                 "tool":  {
+                              "name":  "syft",
+                              "version":  "1.50.0"
+                          }
+             },
+    "build":  {
+                  "sourceRepository":  "git@github.com:lakshaywalia666/VajraMesh.git",
+                  "commit":  "646e9d06e108784daa8e0af62a5a70cf48203785"
+              },
+    "signature":  {
+                      "format":  "sigstore-bundle",
+                      "verifier":  "cosign-key",
+                      "publicKeySha256":  "2eb1104a9a2099a8ee56abddfa952d5a4dc599cee34ce25b126c9505d67d8169"
+                  }
+}

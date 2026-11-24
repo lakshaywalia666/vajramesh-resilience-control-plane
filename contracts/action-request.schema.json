@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vajramesh.local/contracts/action-request.schema.json",
+  "title": "VajraMesh agent action request",
+  "type": "object",
+  "required": ["agent", "requested_action", "target", "evidence", "confidence"],
+  "properties": {
+    "agent": {"type": "string", "minLength": 1},
+    "requested_action": {
+      "enum": [
+        "gitops_rollback",
+        "isolate_workload",
+        "rotate_secret",
+        "scale_workload",
+        "apply_network_policy"
+      ]
+    },
+    "target": {"type": "string", "minLength": 1},
+    "target_revision": {"type": ["string", "null"]},
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "additionalProperties": false
+}

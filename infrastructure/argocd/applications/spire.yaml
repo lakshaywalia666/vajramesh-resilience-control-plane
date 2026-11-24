@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spire
+  namespace: argocd
+spec:
+  project: vajramesh-security
+  sources:
+    - repoURL: https://spiffe.github.io/helm-charts-hardened/
+      chart: spire
+      targetRevision: 0.30.0
+      helm:
+        releaseName: spire
+        valueFiles:
+          - $values/infrastructure/security/spire-values.yaml
+    - repoURL: git@github.com:lakshaywalia666/vajramesh-resilience-control-plane.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: spire-server
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false

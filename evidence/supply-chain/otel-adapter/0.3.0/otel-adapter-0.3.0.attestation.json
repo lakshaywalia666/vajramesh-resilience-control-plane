@@ -1,0 +1,33 @@
+{
+    "schemaVersion":  "1.0",
+    "evidenceType":  "https://vajramesh.dev/evidence/supply-chain/v1",
+    "generatedAt":  "2026-08-06T07:41:01Z",
+    "subject":  {
+                    "name":  "vajramesh/otel-adapter",
+                    "imageTag":  "0.3.0",
+                    "imageBuildDigest":  "sha256:9238ce0fa9a4a8aef25b407109d09522cb3bf96015fea81aaa5140e8c9aed47b",
+                    "imageRuntimeDigest":  "sha256:2d030e3d421b4d5031a6ff9f7e192ee18ead6dbe633cd3d1d7cfb987627b80a2",
+                    "namespace":  "vajramesh-system",
+                    "service":  "otel-adapter",
+                    "serviceAccount":  "default"
+                },
+    "sbom":  {
+                 "format":  "spdx-json",
+                 "file":  "otel-adapter-0.3.0.spdx.json",
+                 "sha256":  "73dcd415ef8e43f44d28d4da790010b44efd2e3f276fa05c882af02bf2f294ef",
+                 "packageCount":  106,
+                 "tool":  {
+                              "name":  "syft",
+                              "version":  "1.50.0"
+                          }
+             },
+    "build":  {
+                  "sourceRepository":  "git@github.com:lakshaywalia666/VajraMesh.git",
+                  "commit":  "79e5da92c6cc569e946eae633a870e1a263f92ff"
+              },
+    "signature":  {
+                      "format":  "sigstore-bundle",
+                      "verifier":  "cosign-key",
+                      "publicKeySha256":  "2eb1104a9a2099a8ee56abddfa952d5a4dc599cee34ce25b126c9505d67d8169"
+                  }
+}

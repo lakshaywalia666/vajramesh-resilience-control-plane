@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vajramesh-workloads
+  namespace: argocd
+spec:
+  project: vajramesh
+  source:
+    repoURL: git@github.com:lakshaywalia666/vajramesh-resilience-control-plane.git
+    targetRevision: main
+    path: infrastructure/kubernetes
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vajramesh-system
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

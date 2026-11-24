@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vajramesh.dev/contracts/blast-radius-evaluation.schema.json",
+  "title": "Blast-radius evaluation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario", "root_node_id", "max_depth", "observed_affected", "observed_at"],
+  "properties": {
+    "scenario": { "type": "string", "pattern": "^[a-z][a-z0-9._-]{0,63}$" },
+    "root_node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:/-]{0,199}$"
+    },
+    "max_depth": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "observed_affected": {
+      "type": "array",
+      "maxItems": 500,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._:/-]{0,199}$"
+      }
+    },
+    "observed_at": { "type": "string", "format": "date-time" }
+  }
+}

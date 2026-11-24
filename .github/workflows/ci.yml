@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python, identity, and runtime-security tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Run control-plane tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: python -m unittest discover -s tests -v
+
+      - name: Run cited-assistance release gate
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: python -m vajramesh evaluate-retrieval
+
+      - name: Install telemetry test dependencies
+        run: >-
+          python -m pip install --disable-pip-version-check
+          -r agents/otel-adapter/requirements.txt
+          -r range/applications/payment-service/requirements.txt
+
+      - name: Run OTLP adapter tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/agents/otel-adapter
+        run: python -m unittest discover -s agents/otel-adapter/tests -v
+
+      - name: Run payment telemetry tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/range/applications/payment-service
+        run: python -m unittest discover -s range/applications/payment-service/tests -v
+
+      - name: Run Falco adapter tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/agents/falco-adapter
+        run: python -m unittest discover -s agents/falco-adapter/tests -v
+
+      - name: Run supply-chain verifier tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/agents/supply-chain-verifier
+        run: python -m unittest discover -s agents/supply-chain-verifier/tests -v
+
+      - name: Verify signed application evidence
+        env:
+          PYTHONPATH: ${{ github.workspace }}/agents/supply-chain-verifier
+        run: |
+          curl --fail --location --silent --show-error \
+            --output /tmp/cosign \
+            https://github.com/sigstore/cosign/releases/download/v3.1.3/cosign-linux-amd64
+          echo "4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71  /tmp/cosign" | sha256sum --check
+          chmod 0755 /tmp/cosign
+          python -m supply_chain_verifier \
+            --attestation evidence/supply-chain/payment-service/0.5.0/payment-service-0.5.0.attestation.json \
+            --sbom evidence/supply-chain/payment-service/0.5.0/payment-service-0.5.0.spdx.json \
+            --bundle evidence/supply-chain/payment-service/0.5.0/payment-service-0.5.0.sigstore.json \
+            --public-key infrastructure/security/supply-chain-lab.pub \
+            --cosign /tmp/cosign
+          python -m supply_chain_verifier \
+            --attestation evidence/supply-chain/control-plane/1.2.0/control-plane-1.2.0.attestation.json \
+            --sbom evidence/supply-chain/control-plane/1.2.0/control-plane-1.2.0.spdx.json \
+            --bundle evidence/supply-chain/control-plane/1.2.0/control-plane-1.2.0.sigstore.json \
+            --public-key infrastructure/security/supply-chain-lab.pub \
+            --cosign /tmp/cosign
+          python -m supply_chain_verifier \
+            --attestation evidence/supply-chain/otel-adapter/0.3.0/otel-adapter-0.3.0.attestation.json \
+            --sbom evidence/supply-chain/otel-adapter/0.3.0/otel-adapter-0.3.0.spdx.json \
+            --bundle evidence/supply-chain/otel-adapter/0.3.0/otel-adapter-0.3.0.sigstore.json \
+            --public-key infrastructure/security/supply-chain-lab.pub \
+            --cosign /tmp/cosign
+          python -m supply_chain_verifier \
+            --attestation evidence/supply-chain/falco-adapter/0.2.0/falco-adapter-0.2.0.attestation.json \
+            --sbom evidence/supply-chain/falco-adapter/0.2.0/falco-adapter-0.2.0.spdx.json \
+            --bundle evidence/supply-chain/falco-adapter/0.2.0/falco-adapter-0.2.0.sigstore.json \
+            --public-key infrastructure/security/supply-chain-lab.pub \
+            --cosign /tmp/cosign
+
+      - name: Validate Rego policy
+        run: |
+          curl --fail --location --silent --show-error \
+            --output /tmp/opa \
+            https://openpolicyagent.org/downloads/v1.17.0/opa_linux_amd64_static
+          echo "e83da46804832578e9d9e1733dffbe4d3b5f8cc9c26eb124da9ceea4abfe189f  /tmp/opa" | sha256sum --check
+          chmod 0755 /tmp/opa
+          /tmp/opa check --strict infrastructure/helm/vajramesh-control-plane/policies/remediation.rego
+
+      - name: Validate Helm chart
+        run: |
+          curl --fail --location --silent --show-error \
+            --output /tmp/helm.tar.gz \
+            https://get.helm.sh/helm-v4.2.0-linux-amd64.tar.gz
+          echo "97dbeb971be4ac4b27e3839976d9564c0fb35c6f3b1da89dd1e292d236af4096  /tmp/helm.tar.gz" | sha256sum --check
+          tar --extract --gzip --file /tmp/helm.tar.gz --directory /tmp
+          /tmp/linux-amd64/helm lint infrastructure/helm/vajramesh-control-plane
+          /tmp/linux-amd64/helm template vajramesh-control-plane \
+            infrastructure/helm/vajramesh-control-plane \
+            --namespace vajramesh-system >/tmp/vajramesh-control-plane.yaml
+
+      - name: Validate pinned security charts
+        run: |
+          /tmp/linux-amd64/helm repo add spiffe https://spiffe.github.io/helm-charts-hardened/
+          /tmp/linux-amd64/helm repo add falcosecurity https://falcosecurity.github.io/charts
+          /tmp/linux-amd64/helm template spire-crds spiffe/spire-crds \
+            --version 0.6.0 \
+            --namespace spire-server >/tmp/spire-crds.yaml
+          /tmp/linux-amd64/helm template spire spiffe/spire \
+            --version 0.30.0 \
+            --namespace spire-server \
+            --skip-tests \
+            --values infrastructure/security/spire-values.yaml >/tmp/spire.yaml
+          /tmp/linux-amd64/helm template falco falcosecurity/falco \
+            --version 9.1.0 \
+            --namespace falco \
+            --values infrastructure/security/falco-values.yaml >/tmp/falco.yaml

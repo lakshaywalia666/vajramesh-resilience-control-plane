@@ -1,0 +1,77 @@
+#cloud-config
+package_update: true
+packages:
+  - ca-certificates
+  - conntrack
+  - curl
+  - jq
+  - open-iscsi
+  - socat
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-vajramesh.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      X11Forwarding no
+  - path: /etc/rancher/k3s/config.yaml
+    owner: root:root
+    permissions: "0600"
+    content: |
+      node-name: ${node_name}
+      write-kubeconfig-mode: "0600"
+      secrets-encryption: true
+      disable:
+        - traefik
+        - servicelb
+  - path: /etc/systemd/system/k3s.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Lightweight Kubernetes
+      Documentation=https://docs.k3s.io
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=notify
+      EnvironmentFile=-/etc/default/%N
+      KillMode=process
+      Delegate=yes
+      LimitNOFILE=1048576
+      LimitNPROC=infinity
+      LimitCORE=infinity
+      TasksMax=infinity
+      TimeoutStartSec=0
+      Restart=always
+      RestartSec=5s
+      ExecStart=/usr/local/bin/k3s server
+
+      [Install]
+      WantedBy=multi-user.target
+  - path: /usr/local/sbin/install-vajramesh-k3s
+    owner: root:root
+    permissions: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      release="${k3s_version}"
+      base="https://github.com/k3s-io/k3s/releases/download/$${release}"
+      install -d -m 0755 /etc/rancher/k3s /var/lib/rancher/k3s
+      curl --fail --silent --show-error --location "$${base}/k3s" --output /tmp/k3s
+      curl --fail --silent --show-error --location "$${base}/sha256sum-amd64.txt" --output /tmp/sha256sum-amd64.txt
+      (cd /tmp && sha256sum --check --ignore-missing sha256sum-amd64.txt)
+      install -m 0755 /tmp/k3s /usr/local/bin/k3s
+      ln -sf /usr/local/bin/k3s /usr/local/bin/kubectl
+      systemctl daemon-reload
+      systemctl enable --now k3s
+
+runcmd:
+  - systemctl restart ssh || systemctl restart sshd
+  - /usr/local/sbin/install-vajramesh-k3s
+
+final_message: "VajraMesh K3s host bootstrap completed"

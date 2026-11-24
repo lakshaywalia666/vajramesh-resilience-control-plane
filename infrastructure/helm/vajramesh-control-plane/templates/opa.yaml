@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vajramesh-opa-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vajramesh.opaLabels" . | nindent 4 }}
+data:
+  remediation.rego: |
+    {{- .Files.Get "policies/remediation.rego" | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vajramesh-opa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vajramesh.opaLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vajramesh-opa
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vajramesh-opa
+        app.kubernetes.io/part-of: vajramesh
+      annotations:
+        checksum/policy: {{ .Files.Get "policies/remediation.rego" | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: opa
+          image: "{{ .Values.opa.image.repository }}:{{ .Values.opa.image.tag }}@{{ .Values.opa.image.digest }}"
+          imagePullPolicy: {{ .Values.opa.image.pullPolicy }}
+          args:
+            - run
+            - --server
+            - --disable-telemetry
+            - --addr=0.0.0.0:8181
+            - /policies/remediation.rego
+          ports:
+            - name: http
+              containerPort: 8181
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.opa.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /health?plugins
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 2
+          volumeMounts:
+            - name: policy
+              mountPath: /policies
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: policy
+          configMap:
+            name: vajramesh-opa-policy
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vajramesh-opa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vajramesh.opaLabels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: vajramesh-opa
+  ports:
+    - name: http
+      port: 8181
+      targetPort: http
+      protocol: TCP

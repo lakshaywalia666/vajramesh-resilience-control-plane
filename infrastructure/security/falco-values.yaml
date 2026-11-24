@@ -1,0 +1,68 @@
+image:
+  tag: 0.44.1@sha256:d0cfe422d6ac0e0f20857798f46c7d7273210e1b064b22821e4e6e7f843cde6b
+
+driver:
+  kind: modern_ebpf
+  loader:
+    enabled: false
+  modernEbpf:
+    leastPrivileged: true
+    cpusForEachBuffer: 2
+
+scc:
+  create: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    cpu: 750m
+    memory: 768Mi
+
+falcoctl:
+  image:
+    tag: 0.13.0@sha256:0eeb79adc580ae6a5abfdefd7f8f0fed9151fcb545f015c84e8f1d7b2d8a6b02
+  artifact:
+    install:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+    follow:
+      enabled: false
+  config:
+    artifact:
+      install:
+        refs:
+          - falco-rules:5
+
+falco:
+  json_output: true
+  json_include_output_property: false
+  priority: warning
+  stdout_output:
+    enabled: true
+  http_output:
+    enabled: true
+    url: http://falco-adapter.vajramesh-system.svc.cluster.local:8766/falco
+
+customRules:
+  vajrarange-rules.yaml: |-
+    - rule: VajraRange Sensitive File Read
+      desc: Detect reads of the VajraRange decoy credential used for the bounded runtime-security drill
+      condition: >
+        container and
+        k8s.ns.name = "vajrarange" and
+        evt.type in (open, openat, openat2) and
+        evt.is_open_read = true and
+        fd.name startswith "/var/run/vajrarange/decoy/"
+      output: >
+        VajraRange decoy credential read
+        (evt.num=%evt.num k8s.ns.name=%k8s.ns.name k8s.pod.name=%k8s.pod.name
+        k8s.pod.uid=%k8s.pod.uid proc.name=%proc.name fd.name=%fd.name)
+      priority: WARNING
+      tags: [vajramesh, vajrarange, credential-access]

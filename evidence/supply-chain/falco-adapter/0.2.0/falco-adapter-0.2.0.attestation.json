@@ -1,0 +1,33 @@
+{
+    "schemaVersion":  "1.0",
+    "evidenceType":  "https://vajramesh.dev/evidence/supply-chain/v1",
+    "generatedAt":  "2026-08-06T07:41:18Z",
+    "subject":  {
+                    "name":  "vajramesh/falco-adapter",
+                    "imageTag":  "0.2.0",
+                    "imageBuildDigest":  "sha256:5cd41ddcc7c1366c84e14496f347bb3148f826d2074fb700f3f52b33a5ae0177",
+                    "imageRuntimeDigest":  "sha256:4f5dc7e08e484c46b658768495151a7c4fd84c9a8d2ed63342ea5b93740f0836",
+                    "namespace":  "vajramesh-system",
+                    "service":  "falco-adapter",
+                    "serviceAccount":  "falco-adapter"
+                },
+    "sbom":  {
+                 "format":  "spdx-json",
+                 "file":  "falco-adapter-0.2.0.spdx.json",
+                 "sha256":  "371dd4c81769da94aa09898b9fd8654f58dc10c0031a0f4aa1745c788cdcc886",
+                 "packageCount":  104,
+                 "tool":  {
+                              "name":  "syft",
+                              "version":  "1.50.0"
+                          }
+             },
+    "build":  {
+                  "sourceRepository":  "git@github.com:lakshaywalia666/VajraMesh.git",
+                  "commit":  "79e5da92c6cc569e946eae633a870e1a263f92ff"
+              },
+    "signature":  {
+                      "format":  "sigstore-bundle",
+                      "verifier":  "cosign-key",
+                      "publicKeySha256":  "2eb1104a9a2099a8ee56abddfa952d5a4dc599cee34ce25b126c9505d67d8169"
+                  }
+}

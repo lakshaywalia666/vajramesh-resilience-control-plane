@@ -1,0 +1,51 @@
+services:
+  opa:
+    image: openpolicyagent/opa:1.17.0-static@sha256:94830e998dd9df8e49a61826f1ad03d8a68d3ecd52f105e06a2adb93b459ad46
+    command:
+      - run
+      - --server
+      - --disable-telemetry
+      - --addr=0.0.0.0:8181
+      - /policies/remediation.rego
+    volumes:
+      - ./infrastructure/helm/vajramesh-control-plane/policies:/policies:ro
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  control-plane:
+    build:
+      context: .
+      args:
+        SOURCE_REVISION: ${SOURCE_REVISION:-local}
+    depends_on:
+      opa:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      VAJRAMESH_OPA_URL: http://opa:8181/v1/data/vajramesh/remediation/decision
+    volumes:
+      - vajramesh-data:/data
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  vajramesh-data:
+    name: vajramesh-data

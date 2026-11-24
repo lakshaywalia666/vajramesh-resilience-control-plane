@@ -1,0 +1,11 @@
+project_id       = "REPLACE_WITH_YOUR_GCP_PROJECT"
+region           = "asia-south1"
+zone             = "asia-south1-a"
+machine_type     = "e2-small"
+ssh_user         = "vajramesh"
+ssh_public_key   = "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY"
+allowed_ssh_cidr = "203.0.113.10/32"
+owner            = "lakshay-walia"
+environment      = "experiment"
+expires_at       = "2026-08-07"
+confirm_costs    = false

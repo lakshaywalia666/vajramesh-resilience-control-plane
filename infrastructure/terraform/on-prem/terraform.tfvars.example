@@ -1,0 +1,5 @@
+host_address         = "192.168.1.18"
+ssh_user             = "ubuntu"
+node_name            = "vajramesh-on-prem"
+k3s_version          = "v1.36.2+k3s1"
+confirm_existing_host = false

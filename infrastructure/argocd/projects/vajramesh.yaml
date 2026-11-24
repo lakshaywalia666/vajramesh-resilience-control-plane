@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: vajramesh
+  namespace: argocd
+spec:
+  description: Restricted delivery boundary for VajraMesh workloads
+  sourceRepos:
+    - git@github.com:lakshaywalia666/vajramesh-resilience-control-plane.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: vajramesh-system
+    - server: https://kubernetes.default.svc
+      namespace: observability
+    - server: https://kubernetes.default.svc
+      namespace: vajrarange
+    - server: https://kubernetes.default.svc
+      namespace: vajraedge
+    - server: https://kubernetes.default.svc
+      namespace: spire-server
+    - server: https://kubernetes.default.svc
+      namespace: spire-system
+    - server: https://kubernetes.default.svc
+      namespace: falco
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

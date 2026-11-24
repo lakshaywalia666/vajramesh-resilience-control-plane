@@ -1,0 +1,33 @@
+{
+    "schemaVersion":  "1.0",
+    "evidenceType":  "https://vajramesh.dev/evidence/supply-chain/v1",
+    "generatedAt":  "2026-08-06T07:17:33Z",
+    "subject":  {
+                    "name":  "vajramesh/payment-service",
+                    "imageTag":  "0.5.0",
+                    "imageBuildDigest":  "sha256:d8f3ab6fd9886abb882c4b7924ac87c8386a38a4e83e2cf81a3f0006cfed926e",
+                    "imageRuntimeDigest":  "sha256:b8a7c01a5e1df257a33656ba05aeb91e97454816bc6eb5c137e31489d580b58c",
+                    "namespace":  "vajrarange",
+                    "service":  "payment-service",
+                    "serviceAccount":  "payment-service"
+                },
+    "sbom":  {
+                 "format":  "spdx-json",
+                 "file":  "payment-service-0.5.0.spdx.json",
+                 "sha256":  "f6f802513f95e6cbae3cc2cef80cb463fcbf6c7f31bd084e4c10b0fa0ceb0429",
+                 "packageCount":  127,
+                 "tool":  {
+                              "name":  "syft",
+                              "version":  "1.50.0"
+                          }
+             },
+    "build":  {
+                  "sourceRepository":  "git@github.com:lakshaywalia666/VajraMesh.git",
+                  "commit":  "b06dfd67753ba206ecebd8a1ed90cecdf42c7d46"
+              },
+    "signature":  {
+                      "format":  "sigstore-bundle",
+                      "verifier":  "cosign-key",
+                      "publicKeySha256":  "2eb1104a9a2099a8ee56abddfa952d5a4dc599cee34ce25b126c9505d67d8169"
+                  }
+}

@@ -1,0 +1,23 @@
+FROM python:3.12-slim@sha256:646fb0bca3dd3ea1bcc6feb72c17ed16eed6e10cffc732fcc1478bd3e7f02d7b
+
+ARG SOURCE_REVISION=unknown
+LABEL org.opencontainers.image.source="https://github.com/lakshaywalia666/vajramesh-resilience-control-plane" \
+      org.opencontainers.image.revision="$SOURCE_REVISION" \
+      org.opencontainers.image.version="0.3.0"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
+COPY otel_adapter/ otel_adapter/
+COPY tests/ tests/
+RUN python -m unittest discover -s tests -v \
+    && addgroup --system otel-adapter \
+    && adduser --system --ingroup otel-adapter --uid 10001 otel-adapter
+
+USER 10001:10001
+EXPOSE 4318
+CMD ["python", "-m", "otel_adapter"]

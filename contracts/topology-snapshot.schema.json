@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vajramesh.dev/contracts/topology-snapshot.schema.json",
+  "title": "VajraMesh topology observation",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "anyOf": [
+    {
+      "required": ["nodes"],
+      "properties": { "nodes": { "minItems": 1 } }
+    },
+    {
+      "required": ["edges"],
+      "properties": { "edges": { "minItems": 1 } }
+    }
+  ],
+  "$defs": {
+    "attributes": {
+      "type": "object"
+    },
+    "resourceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:/-]{0,199}$"
+    },
+    "typeName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id", "kind", "name", "observed_at"],
+      "properties": {
+        "node_id": { "$ref": "#/$defs/resourceId" },
+        "kind": { "$ref": "#/$defs/typeName" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "cluster": { "type": ["string", "null"], "minLength": 1, "maxLength": 100 },
+        "namespace": { "type": ["string", "null"], "minLength": 1, "maxLength": 100 },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "attributes": { "$ref": "#/$defs/attributes" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "relationship", "impact_direction", "observed_at"],
+      "properties": {
+        "edge_id": { "type": "string", "pattern": "^edge_[0-9a-f]{20}$" },
+        "source": { "$ref": "#/$defs/resourceId" },
+        "target": { "$ref": "#/$defs/resourceId" },
+        "relationship": { "$ref": "#/$defs/typeName" },
+        "impact_direction": {
+          "enum": ["none", "source_to_target", "target_to_source", "bidirectional"]
+        },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "attributes": { "$ref": "#/$defs/attributes" }
+      }
+    }
+  }
+}

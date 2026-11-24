@@ -1,0 +1,95 @@
+global:
+  spire:
+    clusterName: gateway
+    trustDomain: vajramesh.local
+    caSubject:
+      country: IN
+      organization: VajraMesh
+      commonName: vajramesh.local
+    persistence:
+      storageClass: local-path
+    recommendations:
+      enabled: true
+      namespaceLayout: true
+      namespacePSS: false
+      priorityClassName: false
+      strictMode: true
+      securityContexts: true
+      prometheus: false
+    namespaces:
+      create: false
+      system:
+        name: spire-system
+        create: false
+      server:
+        name: spire-server
+        create: false
+  installAndUpgradeHooks:
+    enabled: false
+  deleteHooks:
+    enabled: false
+
+spire-server:
+  image:
+    tag: 1.15.2@sha256:aa74ef1be86bc8e0684007d84a4d9859d294384d842c30425048d73429f3216e
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    type: pvc
+    size: 1Gi
+    storageClass: local-path
+  controllerManager:
+    image:
+      tag: 0.7.0@sha256:d7b9e710f5428ea25daa35a07083fe517ed70c23df902d21c54a0f444455a84b
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 250m
+        memory: 192Mi
+    identities:
+      clusterSPIFFEIDs:
+        default:
+          enabled: true
+          fallback: false
+          namespaceSelector:
+            matchLabels:
+              spiffe.io/identity: enabled
+        oidc-discovery-provider:
+          enabled: false
+        test-keys:
+          enabled: false
+
+spire-agent:
+  image:
+    tag: 1.15.2@sha256:1d042e4040466686e0ee46f74981ff2167c86adfadca19b3835946f4d6047536
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+
+spiffe-csi-driver:
+  image:
+    tag: 0.2.7@sha256:9dfe4f0caff096164fd921aa7f15319804df2fc0325f1d90bc793ef3256ab1cd
+  nodeDriverRegistrar:
+    image:
+      tag: v2.15.0@sha256:11f199f6bec47403b03cb49c79a41f445884b213b382582a60710b8c6fdc316a
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 150m
+      memory: 96Mi
+
+spiffe-oidc-discovery-provider:
+  enabled: false
